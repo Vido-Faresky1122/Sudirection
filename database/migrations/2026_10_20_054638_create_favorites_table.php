@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::create('favorites', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('place_id')->constrained('places')->onDelete('cascade');
+            $table->foreignId('place_id')->constrained('places')->onDelete('cascade')->nullable();
             $table->timestamps();
             $table->unique(['user_id', 'place_id']);
         });

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PlaceController;
@@ -73,3 +75,15 @@ Route::middleware('auth')->prefix('chat')->name('chat.')->group(function () {
 });
 
 Route::put('/profile/update/{id}', [AuthController::class, 'update'])->name('profile.update');
+
+
+
+Route::middleware('auth')->group(function () {
+    // Favorites
+    Route::post('/favorites/toggle', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
+    Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
+
+    // Histories
+    Route::delete('/histories/clear', [HistoryController::class, 'clear'])->name('histories.clear');
+    Route::delete('/histories/{id}', [HistoryController::class, 'destroy'])->name('histories.destroy');
+});

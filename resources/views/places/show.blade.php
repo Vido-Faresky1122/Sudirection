@@ -70,14 +70,30 @@
                             </svg>
                             Get Direction
                         </a>
-                        <button type="button"
-                            class="w-full py-3 px-4 rounded-xl bg-white/5 backdrop-blur-md hover:bg-white/10 btn-shimmer border border-white/15 text-xs font-semibold flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                            </svg>
-                            Save to Favorites
-                        </button>
+                        @auth
+                            <form action="{{ route('favorites.toggle') }}" method="POST" class="w-full">
+                                @csrf
+                                <input type="hidden" name="place_id" value="{{ $place->id }}">
+                                <button type="submit"
+                                    class="w-full py-3 px-4 rounded-xl backdrop-blur-md btn-shimmer border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer {{ !empty($isFavorited) ? 'bg-sky-500/20 hover:bg-sky-500/30 border-sky-400/50 text-sky-300' : 'bg-white/5 hover:bg-white/10 border-white/15 text-white' }}">
+                                    <svg class="w-4 h-4" fill="{{ !empty($isFavorited) ? 'currentColor' : 'none' }}"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                    {{ !empty($isFavorited) ? 'Saved to Favorites' : 'Save to Favorites' }}
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="w-full py-3 px-4 rounded-xl bg-white/5 backdrop-blur-md hover:bg-white/10 btn-shimmer border border-white/15 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                </svg>
+                                Save to Favorites
+                            </a>
+                        @endauth
                     </div>
                     <p class="text-[11px] text-slate-500 text-center">Plan, map and explore with Sudirection Assistant.</p>
                 </div>
