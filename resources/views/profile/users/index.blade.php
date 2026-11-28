@@ -69,39 +69,49 @@
 
             </div>
 
+            @php
+                $profileId = $user?->id ?? auth()->id();
+                $activeTab = $tab ?? request('tab', 'favorites');
+                $activeType = $type ?? request('type', 'accommodations');
+            @endphp
+
             <div class="relative w-full max-w-md h-[480px] shrink-0">
 
-                <a href="{{ route('profile.users.index', ['id' => $user?->id ?? auth()->id(), 'tab' => 'favorites', 'type' => request('type', 'accommodations')], ) }}"
-                    class="absolute -top-16 left-0 right-0 w-full py-3.5 rounded-full border text-white font-normal text-sm text-center transition-all shadow-md block z-20 {{ request('tab', 'favorites') === 'favorites' ? 'bg-black/40 border-white/40' : 'bg-white/10 backdrop-blur-md border-white/20 btn-shimmer' }}">
+                <a href="{{ route('profile.users.index', ['id' => $profileId, 'tab' => 'favorites', 'type' => $activeType]) }}"
+                    class="absolute -top-16 left-0 right-0 w-full py-3.5 rounded-full border text-white font-normal text-sm text-center transition-all shadow-md block z-20 {{ $activeTab === 'favorites' ? 'bg-black/40 border-white/40' : 'bg-white/10 backdrop-blur-md border-white/20 btn-shimmer' }}">
                     Favorites
                 </a>
 
                 <div class="w-full h-full glass-ios rounded-[40px] px-8 md:px-10 py-12 block overflow-hidden">
 
                     <div class="flex border-b border-white/20 mb-6">
-                        <a href="{{ route('profile.users.index', ['id' => $user?->id ?? auth()->id(), 'tab' => request('tab', 'favorites'), 'type' => 'accommodations']) }}"
-                            class="flex-1 py-3 text-center text-sm font-medium transition-all {{ request('type', 'accommodations') === 'accommodations' ? 'text-white border-b-2 border-white bg-white/10' : 'text-white/60 hover:text-white' }}">
+                        <a href="{{ route('profile.users.index', ['id' => $profileId, 'tab' => $activeTab, 'type' => 'accommodations']) }}"
+                            class="flex-1 py-3 text-center text-sm font-medium transition-all {{ $activeType === 'accommodations' ? 'text-white border-b-2 border-white bg-white/10' : 'text-white/60 hover:text-white' }}">
                             Accommodations
                         </a>
-                        <a href="{{ route('profile.users.index', ['id' => $user?->id ?? auth()->id(), 'tab' => request('tab', 'favorites'), 'type' => 'places']) }}"
-                            class="flex-1 py-3 text-center text-sm font-medium transition-all {{ request('type') === 'places' ? 'text-white border-b-2 border-white bg-white/10' : 'text-white/60 hover:text-white' }}">
+                        <a href="{{ route('profile.users.index', ['id' => $profileId, 'tab' => $activeTab, 'type' => 'places']) }}"
+                            class="flex-1 py-3 text-center text-sm font-medium transition-all {{ $activeType === 'places' ? 'text-white border-b-2 border-white bg-white/10' : 'text-white/60 hover:text-white' }}">
                             Places
                         </a>
                     </div>
 
                     <div class="space-y-4 h-[320px] overflow-y-auto pr-2">
                         @forelse ($items ?? [] as $item)
-                            <x-profile.item-card :image="$item['image']" :title="$item['title']" :location="$item['location']"
-                                :rating="$item['rating']" :isFavorite="$item['isFavorite'] ?? false" />
+                            <a href="{{ $item['url'] }}" class="block">
+                                <x-profile.item-card :image="$item['image']" :title="$item['title']"
+                                    :location="$item['location']" :rating="$item['rating']" :isFavorite="$item['isFavorite'] ?? false" />
+                            </a>
                         @empty
-                            <p class="text-center text-white/60 text-sm py-12">No data found.</p>
+                            <p class="text-center text-white/60 text-sm py-12">
+                                No {{ $activeType }} in {{ $activeTab }} yet.
+                            </p>
                         @endforelse
                     </div>
 
                 </div>
 
-                <a href="{{ route('profile.users.index', ['id' => $user?->id ?? auth()->id(), 'tab' => 'histories', 'type' => request('type', 'accommodations')]) }}"
-                    class="absolute -bottom-16 left-0 right-0 w-full py-3.5 rounded-full border text-white font-normal text-sm text-center transition-all shadow-md block z-20 {{ request('tab') === 'histories' ? 'bg-black/40 border-white/40' : 'bg-white/10 backdrop-blur-md border-white/20 btn-shimmer' }}">
+                <a href="{{ route('profile.users.index', ['id' => $profileId, 'tab' => 'histories', 'type' => $activeType]) }}"
+                    class="absolute -bottom-16 left-0 right-0 w-full py-3.5 rounded-full border text-white font-normal text-sm text-center transition-all shadow-md block z-20 {{ $activeTab === 'histories' ? 'bg-black/40 border-white/40' : 'bg-white/10 backdrop-blur-md border-white/20 btn-shimmer' }}">
                     Histories
                 </a>
 

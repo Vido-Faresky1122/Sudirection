@@ -229,62 +229,6 @@
                         d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
                 </svg>
             </div>
-
-            <div class="max-w-7xl mx-auto px-8 space-y-10">
-                <h2 class="text-3xl font-black text-center tracking-tight text-white">Browse by type</h2>
-
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-
-                    <a href="#"
-                        class="flex items-center gap-3 px-6 py-4 rounded-full bg-linear-to-r from-[#295b96]/85 to-[#1e3e68]/85 backdrop-blur-md border border-white/20 hover:from-[#336cb2]/90 hover:to-[#254d80]/90 text-white shadow-md transition-all transform hover:-translate-y-0.5">
-                        <div
-                            class="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                            </svg>
-                        </div>
-                        <span class="font-bold text-sm">Hotel</span>
-                    </a>
-
-                    <a href="#"
-                        class="flex items-center gap-3 px-6 py-4 rounded-full bg-linear-to-r from-[#59784e]/85 to-[#2c473b]/85 backdrop-blur-md border border-white/20 hover:from-[#698e5c]/90 hover:to-[#365749]/90 text-white shadow-md transition-all transform hover:-translate-y-0.5">
-                        <div
-                            class="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 3v18m-6-6l6 6 6-6M5 9c2-2 5-3 7-3s5 1 7 3" />
-                            </svg>
-                        </div>
-                        <span class="font-bold text-sm">Resort</span>
-                    </a>
-
-                    <a href="#"
-                        class="flex items-center gap-3 px-6 py-4 rounded-full bg-linear-to-r from-[#875932]/85 to-[#402b1f]/85 backdrop-blur-md border border-white/20 hover:from-[#9c673a]/90 hover:to-[#4e3526]/90 text-white shadow-md transition-all transform hover:-translate-y-0.5">
-                        <div
-                            class="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
-                        </div>
-                        <span class="font-bold text-sm">Villas</span>
-                    </a>
-
-                    <a href="#"
-                        class="flex items-center gap-3 px-6 py-4 rounded-full bg-linear-to-r from-[#4d4c8b]/85 to-[#252454]/85 backdrop-blur-md border border-white/20 hover:from-[#5b5a9e]/90 hover:to-[#2e2d66]/90 text-white shadow-md transition-all transform hover:-translate-y-0.5">
-                        <div
-                            class="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
-                            </svg>
-                        </div>
-                        <span class="font-bold text-sm">Apartment</span>
-                    </a>
-
-                </div>
-            </div>
         </section>
 
     </div>

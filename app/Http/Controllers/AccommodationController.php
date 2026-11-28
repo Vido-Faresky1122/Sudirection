@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Accomodation;
+use App\Models\Favorite;
+use App\Models\History;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -130,7 +132,26 @@ class AccommodationController extends Controller
 
     public function show($id)
     {
-        $accommodation = Accomodation::with('place')->findOrFail($id);
+        $accommodation = Accomodation::findOrFail($id);
+
+        $isFavorited = false;
+
+        if (auth()->check()) {
+            History::updateOrCreate(
+                [
+                    'user_id' => auth()->id(),
+                    'place_id' => null,
+                    'accomodation_id' => $accommodation->id,
+                ],
+                [
+                    'viewed_at' => now(),
+                ]
+            );
+
+            $isFavorited = Favorite::where('user_id', auth()->id())
+                ->where('accomodation_id', $accommodation->id)
+                ->exists();
+        }
 
         $relatedAccommodations = Accomodation::with('place')
             ->where('id', '!=', $accommodation->id)
@@ -140,9 +161,10 @@ class AccommodationController extends Controller
 
         return view('accommodations.show', [
             'title' => $accommodation->name . ' - Sudirection',
-            'accommodation' => $accommodation,
-            'relatedAccommodations' => $relatedAccommodations,
             'user' => auth()->user(),
+            'accommodation' => $accommodation,
+            'isFavorited' => $isFavorited,
+            'relatedAccommodations' => $relatedAccommodations,
         ]);
     }
 

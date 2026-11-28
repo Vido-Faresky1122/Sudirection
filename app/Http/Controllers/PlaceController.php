@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Country;
+use App\Models\Favorite;
+use App\Models\History;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -149,6 +151,25 @@ class PlaceController extends Controller
     {
         $place = Place::with('country')->findOrFail($id);
 
+        $isFavorited = false;
+
+        if (auth()->check()) {
+            History::updateOrCreate(
+                [
+                    'user_id' => auth()->id(),
+                    'place_id' => $place->id,
+                    'accomodation_id' => null,
+                ],
+                [
+                    'viewed_at' => now(),
+                ]
+            );
+
+            $isFavorited = Favorite::where('user_id', auth()->id())
+                ->where('place_id', $place->id)
+                ->exists();
+        }
+
         $relatedPlaces = Place::with('country')
             ->where('id', '!=', $place->id)
             ->inRandomOrder()
@@ -159,6 +180,7 @@ class PlaceController extends Controller
             'title' => $place->name . ' - Sudirection',
             'user' => auth()->user(),
             'place' => $place,
+            'isFavorited' => $isFavorited,
             'relatedPlaces' => $relatedPlaces,
         ]);
     }

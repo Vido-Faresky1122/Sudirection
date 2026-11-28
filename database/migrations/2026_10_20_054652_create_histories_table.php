@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::create('histories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('place_id')->constrained('places')->onDelete('cascade');
+            $table->foreignId('place_id')->constrained('places')->onDelete('cascade')->nullable();
             $table->timestamp('viewed_at')->useCurrent();
             $table->timestamps();
         });
