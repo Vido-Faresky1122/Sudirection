@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use Hash;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -68,5 +69,29 @@ class AuthController extends Controller
         return view('profile.edit', [
             'title' => $title,
         ]);
+    }
+
+    public function update(Request $request)
+    {
+        $user = auth()->user();
+
+        $validatedCredentials = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        if (!empty($validatedCredentials['password'])) {
+            $validatedCredentials['password'] = Hash::make($validatedCredentials['password']);
+        } else {
+            unset($validatedCredentials['password']);
+        }
+
+        $user->update($validatedCredentials);
+
+        $redirectRoute = $user->role === 'admin' ? 'profile.admin' : 'profile.users.index';
+
+        return redirect()->route($redirectRoute, ['id' => $user->id])
+            ->with('success', 'Profile updated successfully.');
     }
 }

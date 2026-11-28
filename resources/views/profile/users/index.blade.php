@@ -51,10 +51,10 @@
                 </div>
 
                 <div>
-                    <button
-                        class="w-full py-3.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-normal text-sm btn-shimmer shadow-md text-center">
+                    <a href="{{ route('profile.edit', $user->id) }}"
+                        class="btn-shimmer block w-full py-3.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-normal text-sm hover:bg-white/20 transition-all shadow-md text-center">
                         Customize
-                    </button>
+                    </a>
                 </div>
 
                 <form action="{{ route('logout') }}" method="POST">
@@ -71,7 +71,7 @@
 
             <div class="relative w-full max-w-md h-[480px] shrink-0">
 
-                <a href="{{ route('profile.users.index', ['id' => $user?->id ?? auth()->id(), 'tab' => 'favorites', 'type' => request('type', 'accommodations')],) }}"
+                <a href="{{ route('profile.users.index', ['id' => $user?->id ?? auth()->id(), 'tab' => 'favorites', 'type' => request('type', 'accommodations')], ) }}"
                     class="absolute -top-16 left-0 right-0 w-full py-3.5 rounded-full border text-white font-normal text-sm text-center transition-all shadow-md block z-20 {{ request('tab', 'favorites') === 'favorites' ? 'bg-black/40 border-white/40' : 'bg-white/10 backdrop-blur-md border-white/20 btn-shimmer' }}">
                     Favorites
                 </a>

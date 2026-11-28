@@ -2,30 +2,127 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Country;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Route;
 
 class PlaceController extends Controller
 {
-    public function index()
+    private function resolveImageUrl(?string $image): string
+    {
+        if (empty($image)) {
+            return asset('assets/images/placeholder.png');
+        }
+
+        if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
+            return $image;
+        }
+
+        if (file_exists(public_path($image))) {
+            return asset($image);
+        }
+
+        if (file_exists(public_path('storage/' . $image))) {
+            return asset('storage/' . $image);
+        }
+
+        return asset($image);
+    }
+
+    public function index(Request $request)
     {
         $title = 'Places - Sudirection';
         $user = auth()->user();
+        $countryId = $request->query('country_id');
+        $baseUrl = Route::has('places.index')
+            ? route('places.index', [], false)
+            : $request->getPathInfo();
+
+        $selectedCountry = $countryId ? Country::find($countryId) : null;
+
+        // AJAX Load More Countries (Filter)
+        if (($request->ajax() || $request->wantsJson()) && $request->query('section') === 'countries') {
+            $countries = Country::withCount('places')
+                ->orderBy('name')
+                ->paginate(4, ['*'], 'countries_page');
+
+            return response()->json([
+                'data' => $countries->getCollection()->map(function ($country) use ($baseUrl, $countryId) {
+                    $isActive = $countryId && (string) $countryId === (string) $country->id;
+
+                    return [
+                        'id' => $country->id,
+                        'name' => $country->name,
+                        'tagline' => $country->tagline ?? '',
+                        'places_count' => $country->places_count,
+                        'image_url' => $this->resolveImageUrl($country->image),
+                        'is_active' => $isActive,
+                        'filter_url' => $isActive
+                            ? $baseUrl
+                            : $baseUrl . '?country_id=' . $country->id,
+                    ];
+                })->values(),
+                'has_more' => $countries->hasMorePages(),
+                'next_page' => $countries->currentPage() + 1,
+            ]);
+        }
+
+        // AJAX Load More Places
+        if (($request->ajax() || $request->wantsJson()) && $request->query('section') === 'places') {
+            $places = Place::with('country')
+                ->when($countryId, fn($q) => $q->where('country_id', $countryId))
+                ->latest()
+                ->paginate(4, ['*'], 'places_page');
+
+            return response()->json([
+                'data' => $places->getCollection()->map(fn($place) => [
+                    'id' => $place->id,
+                    'name' => $place->name,
+                    'tagline' => $place->tagline ?? '',
+                    'country_name' => $place->country->name ?? '-',
+                    'description' => $place->description ?? '',
+                    'image_url' => $place->image ? $this->resolveImageUrl($place->image) : null,
+                    'show_url' => route('places.show', $place->id),
+                ])->values(),
+                'has_more' => $places->hasMorePages(),
+                'next_page' => $places->currentPage() + 1,
+            ]);
+        }
+
+        // Load halaman awal
+        $countries = Country::withCount('places')
+            ->orderBy('name')
+            ->paginate(4, ['*'], 'countries_page')
+            ->withQueryString();
+
+        $places = Place::with('country')
+            ->when($countryId, fn($q) => $q->where('country_id', $countryId))
+            ->latest()
+            ->paginate(4, ['*'], 'places_page')
+            ->withQueryString();
 
         return view('places.index', [
             'title' => $title,
             'user' => $user,
+            'countries' => $countries,
+            'places' => $places,
+            'countryId' => $countryId,
+            'selectedCountry' => $selectedCountry,
+            'baseUrl' => $baseUrl,
         ]);
     }
 
     public function create()
     {
+        $countries = Country::select('id', 'name')->get();
         $title = 'Create Place - Sudirection';
 
         return view('places.create', [
-            'title' => $title
+            'title' => $title,
+            'countries' => $countries
         ]);
     }
 
@@ -33,10 +130,10 @@ class PlaceController extends Controller
     {
         $validatedRequest = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'country' => ['required', 'string', 'max:255'],
+            'country_id' => ['required', 'integer', 'exists:countries,id'],
             'tagline' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
-            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp'],
         ]);
 
         if ($request->hasFile('image')) {
@@ -50,23 +147,32 @@ class PlaceController extends Controller
 
     public function show($id)
     {
-        $title = 'Place Details - Sudirection';
-        $user = auth()->user();
-        $place = Place::findOrFail($id);
+        $place = Place::with('country')->findOrFail($id);
+
+        $relatedPlaces = Place::with('country')
+            ->where('id', '!=', $place->id)
+            ->inRandomOrder()
+            ->take(4)
+            ->get();
 
         return view('places.show', [
-            'title' => $title,
+            'title' => $place->name . ' - Sudirection',
+            'user' => auth()->user(),
             'place' => $place,
-            'user' => $user
+            'relatedPlaces' => $relatedPlaces,
         ]);
     }
 
     public function edit($id)
     {
+        $place = Place::findOrFail($id);
+        $countries = Country::select('id', 'name')->get();
         $title = 'Edit Place - Sudirection';
 
         return view('places.edit', [
-            'title' => $title
+            'title' => $title,
+            'countries' => $countries,
+            'place' => $place
         ]);
     }
 
@@ -76,7 +182,7 @@ class PlaceController extends Controller
 
         $validatedRequest = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'country' => ['required', 'string', 'max:255'],
+            'country_id' => ['required', 'integer', 'exists:countries,id'],
             'tagline' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
