@@ -251,6 +251,24 @@
         <div class="bg-linear-to-b from-sky-50 via-sky-300 to-sky-600">
 
             {{-- SECTION 4: ACCOMMODATION --}}
+            @php
+                $resolveAccommImg = function (?string $image) {
+                    if (empty($image)) {
+                        return asset('assets/images/accomm-land.png');
+                    }
+                    if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
+                        return $image;
+                    }
+                    if (file_exists(public_path($image))) {
+                        return asset($image);
+                    }
+                    if (file_exists(public_path('storage/' . $image))) {
+                        return asset('storage/' . $image);
+                    }
+                    return asset($image);
+                };
+            @endphp
+
             <section class="relative py-16 px-8 md:px-16 max-w-7xl mx-auto">
                 <div class="flex items-start gap-4 mb-10">
                     <div class="p-3 bg-sky-400/10 rounded-2xl text-sky-500">
@@ -262,83 +280,42 @@
                     <div>
                         <h2 class="text-2xl md:text-3xl font-black uppercase tracking-wider text-slate-700">ACCOMMODATION
                         </h2>
-                        <p class="text-sm text-black font-medium mt-1">Rediscover yourself in accomodations across the
-                            world</p>
+                        <p class="text-sm text-black font-medium mt-1">Rediscover yourself in accomodations across the world
+                        </p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-48 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/accomm-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">JAPAN</h3>
-                            <p class="text-xs text-slate-300">11,200 accommodations</p>
-                        </div>
-                    </a>
+                    @forelse ($accommodations as $accommodation)
+                        @php
+                            $subtitle = $accommodation->location
+                                ?? $accommodation->address
+                                ?? $accommodation->tagline
+                                ?? $accommodation->country?->name
+                                ?? $accommodation->type
+                                ?? '';
+                        @endphp
 
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-48 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/bridge-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">AMERICA</h3>
-                            <p class="text-xs text-slate-300">18,500 accommodations</p>
+                        <a href="{{ route('accommodations.show', $accommodation->id) }}"
+                            class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-48 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95 block">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                                style="background-image: url('{{ $resolveAccommImg($accommodation->image) }}');"></div>
+                            <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
+                            <div class="glass-photo absolute inset-0"></div>
+                            <div class="absolute bottom-4 left-5 right-5 text-white z-10">
+                                <h3 class="font-bold text-xl uppercase line-clamp-1 group-hover:text-sky-300 transition-colors">
+                                    {{ $accommodation->name }}
+                                </h3>
+                                @if ($subtitle)
+                                    <p class="text-xs text-slate-300 line-clamp-1">{{ $subtitle }}</p>
+                                @endif
+                            </div>
+                        </a>
+                    @empty
+                        <div class="col-span-full text-center py-10 text-slate-500 text-sm">
+                            Belum ada data accommodation yang tersedia.
                         </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-48 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/dubai-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">CHINA</h3>
-                            <p class="text-xs text-slate-300">22,100 accommodations</p>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-48 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/airplane-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">KOREA</h3>
-                            <p class="text-xs text-slate-300">9,800 accommodations</p>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-48 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/displace-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">FRANCE</h3>
-                            <p class="text-xs text-slate-300">14,300 accommodations</p>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-48 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/souvenir-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">AUSTRALIA</h3>
-                            <p class="text-xs text-slate-300">12,600 accommodations</p>
-                        </div>
-                    </a>
+                    @endforelse
                 </div>
 
                 <div class="mt-10 text-center">
@@ -383,96 +360,52 @@
                     </div>
                 </div>
 
+                @php
+                    $resolvePlaceImg = function (?string $image) {
+                        if (empty($image)) {
+                            return asset('assets/images/dubai-land.png');
+                        }
+                        if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
+                            return $image;
+                        }
+                        if (file_exists(public_path($image))) {
+                            return asset($image);
+                        }
+                        if (file_exists(public_path('storage/' . $image))) {
+                            return asset('storage/' . $image);
+                        }
+                        return asset($image);
+                    };
+                @endphp
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:ml-8 relative z-20">
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-52 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/dubai-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">BALI</h3>
-                            <p class="text-xs text-slate-300">Indonesia</p>
-                            <span
-                                class="inline-block mt-2 text-[10px] bg-white/20 backdrop-blur-md px-3 py-1 rounded-full group-hover:bg-sky-500/80 transition-colors">3,5M
-                                visits/year</span>
+                    @forelse ($places as $place)
+                        <a href="{{ route('places.show', $place->id) }}"
+                            class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-52 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95 block">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                                style="background-image: url('{{ $resolvePlaceImg($place->image) }}');"></div>
+                            <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
+                            <div class="glass-photo absolute inset-0"></div>
+                            <div class="absolute bottom-4 left-5 right-5 text-white z-10">
+                                <h3 class="font-bold text-xl uppercase line-clamp-1 group-hover:text-sky-300 transition-colors">
+                                    {{ $place->name }}
+                                </h3>
+                                <p class="text-xs text-slate-300 line-clamp-1">
+                                    {{ $place->country->name ?? '-' }}
+                                </p>
+                                @if ($place->tagline)
+                                    <span
+                                        class="inline-block max-w-full truncate mt-2 text-[10px] bg-white/20 backdrop-blur-md px-3 py-1 rounded-full group-hover:bg-sky-500/80 transition-colors">
+                                        {{ $place->tagline }}
+                                    </span>
+                                @endif
+                            </div>
+                        </a>
+                    @empty
+                        <div class="col-span-full text-center py-10 text-slate-500 text-sm">
+                            Belum ada data destinasi yang tersedia.
                         </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-52 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/displace-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">PARIS</h3>
-                            <p class="text-xs text-slate-300">France</p>
-                            <span
-                                class="inline-block mt-2 text-[10px] bg-white/20 backdrop-blur-md px-3 py-1 rounded-full group-hover:bg-sky-500/80 transition-colors">7,8M
-                                visits/year</span>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-52 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/accomm-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">TOKYO</h3>
-                            <p class="text-xs text-slate-300">Japan</p>
-                            <span
-                                class="inline-block mt-2 text-[10px] bg-white/20 backdrop-blur-md px-3 py-1 rounded-full group-hover:bg-sky-500/80 transition-colors">5,2M
-                                visits/year</span>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-52 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/bridge-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">SANTORINI</h3>
-                            <p class="text-xs text-slate-300">Greece</p>
-                            <span
-                                class="inline-block mt-2 text-[10px] bg-white/20 backdrop-blur-md px-3 py-1 rounded-full group-hover:bg-sky-500/80 transition-colors">2,1M
-                                visits/year</span>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-52 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/airplane-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">DUBAI</h3>
-                            <p class="text-xs text-slate-300">UAE</p>
-                            <span
-                                class="inline-block mt-2 text-[10px] bg-white/20 backdrop-blur-md px-3 py-1 rounded-full group-hover:bg-sky-500/80 transition-colors">6,4M
-                                visits/year</span>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl h-52 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 active:scale-95">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style="background-image: url('{{ asset('assets/images/souvenir-land.png') }}');"></div>
-                        <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-5 text-white z-10">
-                            <h3 class="font-bold text-xl group-hover:text-sky-300 transition-colors">MALDIVES</h3>
-                            <p class="text-xs text-slate-300">Sri Lanka</p>
-                            <span
-                                class="inline-block mt-2 text-[10px] bg-white/20 backdrop-blur-md px-3 py-1 rounded-full group-hover:bg-sky-500/80 transition-colors">1,8M
-                                visits/year</span>
-                        </div>
-                    </a>
+                    @endforelse
                 </div>
 
                 <div class="mt-10 text-center md:ml-8 relative z-20">

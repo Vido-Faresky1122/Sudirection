@@ -53,165 +53,67 @@
             <div class="absolute inset-0 bg-[#070b19]/90 backdrop-blur-xs"></div>
 
             <div class="relative z-10 max-w-7xl mx-auto px-8 space-y-10">
-                <div>
-                    <h2 class="text-3xl font-black tracking-tight text-white">Explore by destinations</h2>
-                    <p class="text-xs text-slate-400 mt-1">Find your perfect stay</p>
+                <div class="flex items-end justify-between">
+                    <div>
+                        <h2 class="text-3xl font-black tracking-tight text-white">Explore by destinations</h2>
+                        <p class="text-xs text-slate-400 mt-1">Find your perfect stay</p>
+                    </div>
+
+                    @if (request()->filled('place_id'))
+                        <a href="{{ route('accommodations.index') }}"
+                            class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-4">
+                            Reset filter
+                        </a>
+                    @endif
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div id="destinations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    @foreach ($places as $place)
+                        @php
+                            $isActive = (string) request('place_id') === (string) $place->id;
+                        @endphp
 
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/tokyo.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="Tokyo">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">Tokyo</h3>
-                                <p class="text-[10px] text-slate-300">Experience tradition and the future</p>
+                        <a href="{{ route('accommodations.index', ['place_id' => $place->id]) }}"
+                            class="group relative h-48 rounded-2xl overflow-hidden border {{ $isActive ? 'border-cyan-400 ring-2 ring-cyan-400/40' : 'border-white/10' }} block shadow-lg">
+                            @php
+                                $imageUrl = match (true) {
+                                    empty($place->image) => asset('assets/images/placeholder.png'),
+                                    file_exists(public_path($place->image)) => asset($place->image),
+                                    file_exists(public_path('storage/' . $place->image)) => asset('storage/' . $place->image),
+                                    default => $place->image,
+                                };
+                            @endphp
+
+                            <img src="{{ $imageUrl }}"
+                                class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                alt="{{ $place->name }}">
+                            <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
+                            <div class="glass-photo absolute inset-0"></div>
+                            <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end gap-2 text-white">
+                                <div class="min-w-0">
+                                    <h3 class="text-xl font-bold truncate">{{ $place->name }}</h3>
+                                    <p class="text-[10px] text-slate-300 line-clamp-1">
+                                        {{ $place->tagline ?? $place->description }}
+                                    </p>
+                                </div>
+                                <div
+                                    class="w-6 h-6 shrink-0 rounded-full {{ $isActive ? 'bg-cyan-400 text-black' : 'bg-white/20' }} flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
+                                    ➔
+                                </div>
                             </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/newyork.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="New York">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">New York</h3>
-                                <p class="text-[10px] text-slate-300">Modern skyscrapers surround you</p>
-                            </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/chongqing.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="Chong Qing">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">Chong Qing</h3>
-                                <p class="text-[10px] text-slate-300">Modern skyscrapers surround you</p>
-                            </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/seoul.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="Seoul">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">Seoul</h3>
-                                <p class="text-[10px] text-slate-300">Experience tradition and the future</p>
-                            </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/bali.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="Bali">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">Bali</h3>
-                                <p class="text-[10px] text-slate-300">Escape to a tropical island paradise</p>
-                            </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/rome.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="Rome">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">Rome</h3>
-                                <p class="text-[10px] text-slate-300">Stay surrounded by history and timeless beauty</p>
-                            </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/dubai.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="Dubai">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">Dubai</h3>
-                                <p class="text-[10px] text-slate-300">Experience luxury beyond imagination</p>
-                            </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-48 rounded-2xl overflow-hidden border border-white/10 block shadow-lg">
-                        <img src="{{ asset('assets/images/switzerland.png') }}"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt="Switzerland">
-                        <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
-                        <div class="glass-photo absolute inset-0"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
-                            <div>
-                                <h3 class="text-xl font-bold">Switzerland</h3>
-                                <p class="text-[10px] text-slate-300">Relax among breathtaking mountain landscapes</p>
-                            </div>
-                            <div
-                                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
-                                ➔</div>
-                        </div>
-                    </a>
-
+                        </a>
+                    @endforeach
                 </div>
 
-                <div class="mt-12 flex justify-center">
-                    <button type="button"
-                        class="btn-shimmer px-8 py-3 rounded-full bg-[#39d0ff]/80 backdrop-blur-md border border-cyan-300/30 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/20">
-                        View all destinations
-                    </button>
-                </div>
+                @if ($places->hasMorePages())
+                    <div id="load-more-wrapper" class="mt-12 flex justify-center">
+                        <button type="button" id="load-more-places" data-url="{{ route('accommodations.index') }}"
+                            data-next-page="{{ $places->currentPage() + 1 }}" data-active-place="{{ request('place_id') }}"
+                            class="btn-shimmer px-8 py-3 rounded-full bg-[#39d0ff]/80 backdrop-blur-md border border-cyan-300/30 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/20 disabled:opacity-50 cursor-pointer">
+                            View all destinations
+                        </button>
+                    </div>
+                @endif
             </div>
         </section>
 
@@ -225,258 +127,91 @@
                     <p class="text-xs text-slate-400 mt-1">A section for individual accommodations</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                @php
+                    $badgeStyles = [
+                        'Hotel' => ['bg' => 'bg-[#1b3b6f]/70', 'icon' => 'text-cyan-300'],
+                        'Resort' => ['bg' => 'bg-[#274838]/70', 'icon' => 'text-emerald-300'],
+                        'Villa' => ['bg' => 'bg-[#4a2c5a]/70', 'icon' => 'text-purple-300'],
+                        'Hostel' => ['bg' => 'bg-[#5c3a21]/70', 'icon' => 'text-amber-300'],
+                        'Homestay' => ['bg' => 'bg-[#1f4e5f]/70', 'icon' => 'text-teal-300'],
+                        'Apartment' => ['bg' => 'bg-[#2b3a67]/70', 'icon' => 'text-indigo-300'],
+                    ];
+                @endphp
 
-                    <a href="#"
-                        class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
-                        <div class="w-1/2 relative overflow-hidden">
-                            <img src="{{ asset('assets/images/mbs.png') }}"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                alt="Marina Bay Sanda">
-                            <div class="glass-photo absolute inset-0"></div>
-                        </div>
-                        <div
-                            class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
-                            <button type="button" onclick="event.stopPropagation();"
-                                class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                                </svg>
-                            </button>
-                            <div>
-                                <h3 class="text-base font-bold leading-tight group-hover:text-cyan-100 transition-colors">
-                                    Marina Bay Sanda</h3>
-                                <p class="text-[10px] text-white/80">Singapore</p>
+                <div id="stays-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @forelse ($accommodations as $accommodation)
+                        @php
+                            $imageUrl = match (true) {
+                                empty($accommodation->image) => asset('assets/images/placeholder.png'),
+                                file_exists(public_path($accommodation->image)) => asset($accommodation->image),
+                                file_exists(public_path('storage/' . $accommodation->image)) => asset('storage/' . $accommodation->image),
+                                default => $accommodation->image,
+                            };
+                            $style = $badgeStyles[$accommodation->type] ?? $badgeStyles['Hotel'];
+                        @endphp
+
+                        <a href="{{ route('accommodations.show', $accommodation->id) }}"
+                            class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
+                            <div class="w-1/2 relative overflow-hidden">
+                                <img src="{{ $imageUrl }}"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                    alt="{{ $accommodation->name }}">
+                                <div class="glass-photo absolute inset-0"></div>
                             </div>
-                            <div class="space-y-3">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1b3b6f]/70 text-[10px] font-semibold backdrop-blur-sm">
-                                    <svg class="w-3 h-3 text-cyan-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
+                            <div
+                                class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
+                                <button type="button" onclick="event.preventDefault(); event.stopPropagation();"
+                                    class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                            d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                                     </svg>
-                                    Hotel
-                                </span>
-                                <div
-                                    class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
-                                    View Stay ➔
+                                </button>
+                                <div class="pr-5">
+                                    <h3
+                                        class="text-base font-bold leading-tight line-clamp-2 group-hover:text-cyan-100 transition-colors">
+                                        {{ $accommodation->name }}
+                                    </h3>
+                                    <p class="text-[10px] text-white/80 mt-0.5 truncate">
+                                        {{ $accommodation->place->name ?? $accommodation->address ?? '-' }}
+                                    </p>
+                                </div>
+                                <div class="space-y-3">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full {{ $style['bg'] }} text-[10px] font-semibold backdrop-blur-sm">
+                                        <svg class="w-3 h-3 {{ $style['icon'] }}" fill="none" stroke="currentColor"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                        </svg>
+                                        {{ $accommodation->type }}
+                                    </span>
+                                    <div
+                                        class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
+                                        View Stay ➔
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
-                        <div class="w-1/2 relative overflow-hidden">
-                            <img src="{{ asset('assets/images/fsr.png') }}"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                alt="Four Seasons Resort">
-                            <div class="glass-photo absolute inset-0"></div>
-                        </div>
+                        </a>
+                    @empty
                         <div
-                            class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
-                            <button type="button" onclick="event.stopPropagation();"
-                                class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                                </svg>
-                            </button>
-                            <div>
-                                <h3 class="text-base font-bold leading-tight group-hover:text-cyan-100 transition-colors">
-                                    Four Seasons Resort</h3>
-                                <p class="text-[10px] text-white/80">Bali, Indonesia</p>
-                            </div>
-                            <div class="space-y-3">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#274838]/70 text-[10px] font-semibold backdrop-blur-sm">
-                                    <svg class="w-3 h-3 text-emerald-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M12 3v18m-6-6l6 6 6-6M5 9c2-2 5-3 7-3s5 1 7 3" />
-                                    </svg>
-                                    Resort
-                                </span>
-                                <div
-                                    class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
-                                    View Stay ➔
-                                </div>
-                            </div>
+                            class="col-span-full text-center py-12 rounded-2xl border border-white/10 bg-white/5 text-slate-300 text-sm">
+                            Belum ada penginapan yang tersedia untuk destinasi ini.
                         </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
-                        <div class="w-1/2 relative overflow-hidden">
-                            <img src="{{ asset('assets/images/theritz.png') }}"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                alt="The Ritz">
-                            <div class="glass-photo absolute inset-0"></div>
-                        </div>
-                        <div
-                            class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
-                            <button type="button" onclick="event.stopPropagation();"
-                                class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                                </svg>
-                            </button>
-                            <div>
-                                <h3 class="text-base font-bold leading-tight group-hover:text-cyan-100 transition-colors">
-                                    The Ritz</h3>
-                                <p class="text-[10px] text-white/80">Paris, France</p>
-                            </div>
-                            <div class="space-y-3">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1b3b6f]/70 text-[10px] font-semibold backdrop-blur-sm">
-                                    <svg class="w-3 h-3 text-cyan-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                    </svg>
-                                    Hotel
-                                </span>
-                                <div
-                                    class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
-                                    View Stay ➔
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
-                        <div class="w-1/2 relative overflow-hidden">
-                            <img src="{{ asset('assets/images/mbs.png') }}"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                alt="Marina Bay Sanda">
-                            <div class="glass-photo absolute inset-0"></div>
-                        </div>
-                        <div
-                            class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
-                            <button type="button" onclick="event.stopPropagation();"
-                                class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                                </svg>
-                            </button>
-                            <div>
-                                <h3 class="text-base font-bold leading-tight group-hover:text-cyan-100 transition-colors">
-                                    Marina Bay Sanda</h3>
-                                <p class="text-[10px] text-white/80">Singapore</p>
-                            </div>
-                            <div class="space-y-3">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1b3b6f]/70 text-[10px] font-semibold backdrop-blur-sm">
-                                    <svg class="w-3 h-3 text-cyan-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                    </svg>
-                                    Hotel
-                                </span>
-                                <div
-                                    class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
-                                    View Stay ➔
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
-                        <div class="w-1/2 relative overflow-hidden">
-                            <img src="{{ asset('assets/images/fsr.png') }}"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                alt="Four Seasons Resort">
-                            <div class="glass-photo absolute inset-0"></div>
-                        </div>
-                        <div
-                            class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
-                            <button type="button" onclick="event.stopPropagation();"
-                                class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                                </svg>
-                            </button>
-                            <div>
-                                <h3 class="text-base font-bold leading-tight group-hover:text-cyan-100 transition-colors">
-                                    Four Seasons Resort</h3>
-                                <p class="text-[10px] text-white/80">Bali, Indonesia</p>
-                            </div>
-                            <div class="space-y-3">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#274838]/70 text-[10px] font-semibold backdrop-blur-sm">
-                                    <svg class="w-3 h-3 text-emerald-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M12 3v18m-6-6l6 6 6-6M5 9c2-2 5-3 7-3s5 1 7 3" />
-                                    </svg>
-                                    Resort
-                                </span>
-                                <div
-                                    class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
-                                    View Stay ➔
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-
-                    <a href="#"
-                        class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
-                        <div class="w-1/2 relative overflow-hidden">
-                            <img src="{{ asset('assets/images/theritz.png') }}"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                alt="The Ritz">
-                            <div class="glass-photo absolute inset-0"></div>
-                        </div>
-                        <div
-                            class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
-                            <button type="button" onclick="event.stopPropagation();"
-                                class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                                </svg>
-                            </button>
-                            <div>
-                                <h3 class="text-base font-bold leading-tight group-hover:text-cyan-100 transition-colors">
-                                    The Ritz</h3>
-                                <p class="text-[10px] text-white/80">Paris, France</p>
-                            </div>
-                            <div class="space-y-3">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1b3b6f]/70 text-[10px] font-semibold backdrop-blur-sm">
-                                    <svg class="w-3 h-3 text-cyan-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                    </svg>
-                                    Hotel
-                                </span>
-                                <div
-                                    class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
-                                    View Stay ➔
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-
+                    @endforelse
                 </div>
 
-                <div class="mt-12 flex justify-center">
-                    <button type="button"
-                        class="btn-shimmer px-8 py-3 rounded-full bg-[#39d0ff]/80 backdrop-blur-md border border-cyan-300/30 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/20">
-                        View all stays
-                    </button>
-                </div>
+                @if ($accommodations->hasMorePages())
+                    <div id="load-more-stays-wrapper" class="mt-12 flex justify-center">
+                        <button id="load-more-stays" type="button" data-url="{{ route('accommodations.index') }}"
+                            data-next-page="{{ $accommodations->currentPage() + 1 }}" data-place-id="{{ request('place_id') }}"
+                            class="btn-shimmer px-8 py-3 rounded-full bg-[#39d0ff]/80 backdrop-blur-md border border-cyan-300/30 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/20">
+                            View all stays
+                        </button>
+                    </div>
+                @endif
 
-                @if(isset($user) && $user->role === 'admin')
+                @if (isset($user) && $user->role === 'admin')
                     <div class="mt-6 w-full">
                         <a href="{{ route('accommodations.create') }}"
                             class="btn-shimmer flex items-center justify-center w-full py-3.5 px-6 rounded-full bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold tracking-wider uppercase transition-all duration-200 border-t border-cyan-300/50 shadow-lg shadow-cyan-500/20 active:scale-[0.99]">
@@ -484,6 +219,7 @@
                         </a>
                     </div>
                 @endif
+            </div>
         </section>
 
         <section class="relative w-full py-16 bg-white/10 backdrop-blur-xl border-t border-white/10 text-white">
@@ -552,4 +288,185 @@
         </section>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const escapeHtml = (str) => {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML.replace(/"/g, '"');
+            };
+
+            // 1. Load More Places (Destinations)
+            const loadMoreBtn = document.getElementById('load-more-places');
+            const loadMoreWrapper = document.getElementById('load-more-wrapper');
+            const grid = document.getElementById('destinations-grid');
+
+            if (loadMoreBtn && grid) {
+                loadMoreBtn.addEventListener('click', async () => {
+                    const url = loadMoreBtn.dataset.url;
+                    const nextPage = loadMoreBtn.dataset.nextPage;
+                    const activePlace = loadMoreBtn.dataset.activePlace;
+
+                    loadMoreBtn.disabled = true;
+                    loadMoreBtn.textContent = 'Loading...';
+
+                    try {
+                        const response = await fetch(`${url}?places_page=${nextPage}`, {
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json',
+                            },
+                        });
+
+                        if (!response.ok) throw new Error('Gagal memuat data destinasi');
+
+                        const result = await response.json();
+
+                        result.data.forEach((place) => {
+                            const isActive = activePlace && String(activePlace) === String(place.id);
+                            const borderClass = isActive
+                                ? 'border-cyan-400 ring-2 ring-cyan-400/40'
+                                : 'border-white/10';
+                            const arrowClass = isActive ? 'bg-cyan-400 text-black' : 'bg-white/20';
+
+                            const cardHtml = `
+                                <a href="${place.filter_url}"
+                                    class="group relative h-48 rounded-2xl overflow-hidden border ${borderClass} block shadow-lg">
+                                    <img src="${place.image_url}"
+                                        class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                        alt="${escapeHtml(place.name)}">
+                                    <div class="absolute inset-0 bg-linear-to-t from-[#005580]/90 via-black/20 to-transparent"></div>
+                                    <div class="glass-photo absolute inset-0"></div>
+                                    <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end gap-2 text-white">
+                                        <div class="min-w-0">
+                                            <h3 class="text-xl font-bold truncate">${escapeHtml(place.name)}</h3>
+                                            <p class="text-[10px] text-slate-300 line-clamp-1">${escapeHtml(place.tagline)}</p>
+                                        </div>
+                                        <div class="w-6 h-6 shrink-0 rounded-full ${arrowClass} flex items-center justify-center text-xs group-hover:bg-cyan-400 group-hover:text-black transition-all">
+                                            ➔
+                                        </div>
+                                    </div>
+                                </a>
+                            `;
+
+                            grid.insertAdjacentHTML('beforeend', cardHtml);
+                        });
+
+                        if (result.has_more) {
+                            loadMoreBtn.dataset.nextPage = result.next_page;
+                            loadMoreBtn.disabled = false;
+                            loadMoreBtn.textContent = 'View all destinations';
+                        } else {
+                            loadMoreWrapper?.remove();
+                        }
+                    } catch (error) {
+                        console.error(error);
+                        loadMoreBtn.disabled = false;
+                        loadMoreBtn.textContent = 'View all destinations';
+                    }
+                });
+            }
+
+            // 2. Load More Stays (Accommodations) -> kirim stays_page ke HomeController
+            const loadMoreStaysBtn = document.getElementById('load-more-stays');
+            const loadMoreStaysWrapper = document.getElementById('load-more-stays-wrapper');
+            const staysGrid = document.getElementById('stays-grid');
+
+            if (loadMoreStaysBtn && staysGrid) {
+                const badgeStyles = {
+                    Hotel: { bg: 'bg-[#1b3b6f]/70', icon: 'text-cyan-300' },
+                    Resort: { bg: 'bg-[#274838]/70', icon: 'text-emerald-300' },
+                    Villa: { bg: 'bg-[#4a2c5a]/70', icon: 'text-purple-300' },
+                    Hostel: { bg: 'bg-[#5c3a21]/70', icon: 'text-amber-300' },
+                    Homestay: { bg: 'bg-[#1f4e5f]/70', icon: 'text-teal-300' },
+                    Apartment: { bg: 'bg-[#2b3a67]/70', icon: 'text-indigo-300' },
+                };
+
+                loadMoreStaysBtn.addEventListener('click', async () => {
+                    const url = loadMoreStaysBtn.dataset.url;
+                    const nextPage = loadMoreStaysBtn.dataset.nextPage;
+                    const placeId = loadMoreStaysBtn.dataset.placeId;
+
+                    loadMoreStaysBtn.disabled = true;
+                    loadMoreStaysBtn.textContent = 'Loading...';
+
+                    try {
+                        const params = new URLSearchParams({ stays_page: nextPage });
+                        if (placeId) params.append('place_id', placeId);
+
+                        const response = await fetch(`${url}?${params.toString()}`, {
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json',
+                            },
+                        });
+
+                        if (!response.ok) throw new Error(`HTTP ${response.status}: Gagal memuat data penginapan`);
+
+                        const result = await response.json();
+
+                        result.data.forEach((stay) => {
+                            const style = badgeStyles[stay.type] || badgeStyles.Hotel;
+
+                            const cardHtml = `
+                                <a href="${stay.show_url}"
+                                    class="group relative h-64 rounded-2xl overflow-hidden border border-white/10 flex shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50">
+                                    <div class="w-1/2 relative overflow-hidden">
+                                        <img src="${stay.image_url}"
+                                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                            alt="${escapeHtml(stay.name)}">
+                                        <div class="glass-photo absolute inset-0"></div>
+                                    </div>
+                                    <div class="w-1/2 bg-[#0099d8]/75 backdrop-blur-md p-4 flex flex-col justify-between text-white relative">
+                                        <button type="button" onclick="event.preventDefault(); event.stopPropagation();"
+                                            class="absolute top-3 right-3 text-white/80 hover:text-white z-10">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                            </svg>
+                                        </button>
+                                        <div class="pr-5">
+                                            <h3 class="text-base font-bold leading-tight line-clamp-2 group-hover:text-cyan-100 transition-colors">
+                                                ${escapeHtml(stay.name)}
+                                            </h3>
+                                            <p class="text-[10px] text-white/80 mt-0.5 truncate">
+                                                ${escapeHtml(stay.location)}
+                                            </p>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${style.bg} text-[10px] font-semibold backdrop-blur-sm">
+                                                <svg class="w-3 h-3 ${style.icon}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                </svg>
+                                                ${escapeHtml(stay.type)}
+                                            </span>
+                                            <div class="w-full py-2 rounded-lg bg-black/20 group-hover:bg-black/40 text-[10px] font-semibold text-center block transition-all">
+                                                View Stay ➔
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            `;
+
+                            staysGrid.insertAdjacentHTML('beforeend', cardHtml);
+                        });
+
+                        if (result.has_more) {
+                            loadMoreStaysBtn.dataset.nextPage = result.next_page;
+                            loadMoreStaysBtn.disabled = false;
+                            loadMoreStaysBtn.textContent = 'View all stays';
+                        } else {
+                            loadMoreStaysWrapper?.remove();
+                        }
+                    } catch (error) {
+                        console.error(error);
+                        loadMoreStaysBtn.disabled = false;
+                        loadMoreStaysBtn.textContent = 'View all stays';
+                    }
+                });
+            }
+        });
+    </script>
 @endsection
