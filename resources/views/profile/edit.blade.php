@@ -95,22 +95,15 @@
                 </a>
             </div>
 
-            @if (session('success') || session('status'))
-                <p class="mt-4 text-center text-sm text-green-200">{{ session('success') ?? session('status') }}</p>
-            @endif
-        </div>
-    </form>
-</div>
-
-<script>
-    document.getElementById('avatar')?.addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const preview = document.getElementById('avatar-preview');
-        const fallback = document.getElementById('avatar-default');
-        preview.src = URL.createObjectURL(file);
-        preview.classList.remove('hidden');
-        fallback?.classList.add('hidden');
-    });
-</script>
+    <script>
+        document.getElementById('avatar')?.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const preview = document.getElementById('avatar-preview');
+            const fallback = document.getElementById('avatar-default');
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+            fallback?.classList.add('hidden');
+        });
+    </script>
 @endsection
